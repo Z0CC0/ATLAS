@@ -67,11 +67,15 @@ const DOCTOR_PATTERNS = [
   /^(?:\/atlas(?:(?:-[\w-]+)?:atlas)?|atlas)\s+doctor\s*[?.!]?$/,
 ];
 
-// "atlas friction" prints what weighs on this session, counted by atlas-friction.js from the
-// session's own transcript. It changes nothing.
-const FRICTION_PATTERNS = [
-  /^(?:\/atlas(?:(?:-[\w-]+)?:atlas)?|atlas)\s+friction\s*[?.!]?$/,
+// A request that opens with the context command (`atlas context`, `/atlas-code:atlas-context`)
+// gets this session's counts with it: atlas-friction.js reads them off the session's own
+// transcript, which a skill has no way to find. Only at the start of the message, and only in
+// a build that ships the counter. `atlas friction` was the word for the bare counts until 0.1.4.
+const CONTEXT_PATTERNS = [
+  /^(?:\/atlas(?:-[\w-]+)?:atlas-context\b|\/atlas-context\b|atlas[ -]context\b)/,
 ];
+const COUNTS_HEAD = '[ATLAS] Session counts for atlas-context, counted from this session\'s own transcript ' +
+  '(sizes and tool names, no content). They are the material of context/session.md:';
 
 function statusLine(state) {
   const on = [];
@@ -212,14 +216,14 @@ const SILENT_NOTICE =
   'only before starting and only when the answer changes the result; a blocked or failed task ' +
   'is still reported, in one line. `atlas silent off` ends it.';
 
-// The three switches of the guard hook (atlas-code build) live in a config file, not in
+// The two switches of the guard hook (atlas-code build) live in a config file, not in
 // the dial state: `.atlas.json` in the project, else `~/.claude/atlas.json`. By voice,
-// "atlas guard on" / "atlas guard off" (and gate, finish) write the user file, so the user
+// "atlas guard on" / "atlas guard off" (and gate) write the user file, so the user
 // can turn them off for a session of work that must not be interrupted and back on after.
 // A project file can turn a switch on, never off one the user file has on: the message says so.
 // `prune` and `statusline` are switches in the same file, read by the function hooks
 // (hooks/atlas-prune.mjs, hooks/atlas-status.mjs): not guards, and in every build but atlas-min.
-const SWITCH = /^(?:\/atlas(?:(?:-[\w-]+)?:atlas)?|atlas)\s+(guard|gate|finish|prune|statusline)(?:\s+(on|off))?$/;
+const SWITCH = /^(?:\/atlas(?:(?:-[\w-]+)?:atlas)?|atlas)\s+(guard|gate|prune|statusline)(?:\s+(on|off))?$/;
 const SWITCH_NOTE = {
   statusline: 'The dials that are on are pinned under the prompt, outside the conversation, at no cost in tokens. ' +
     'It is on unless switched off, and it needs CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1 in the environment Claude Code ' +
@@ -304,19 +308,14 @@ async function main() {
 
   if (DOCTOR_PATTERNS.some((re) => re.test(p))) {
     let text;
-    try { text = require('./atlas-doctor').report(input); } catch (e) { text = `doctor could not run (${e.message})`; }
+    try {
+      const doctor = require('./atlas-doctor');
+      // One request to GitHub for the latest release: the only thing this hook ever sends.
+      text = doctor.report(input, undefined, undefined, await doctor.latest(doctor.manifest(path.join(__dirname, '..')).name || 'atlas'));
+    } catch (e) { text = `doctor could not run (${e.message})`; }
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext:
       '[ATLAS] The user asked for the install check. Print exactly the lines below in one code block and nothing else: ' +
       'no preamble, no fix applied, no offer:\n\n' + text } }));
-    process.exit(0);
-  }
-
-  if (!cfg.COMPRESSION_ONLY && FRICTION_PATTERNS.some((re) => re.test(p))) {
-    let text;
-    try { text = await require('./atlas-friction').report(input.transcript_path); } catch (e) { text = `friction could not run (${e.message})`; }
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext:
-      '[ATLAS] The user asked what weighs on this session. Print exactly the lines below in one code block and nothing else: ' +
-      'no preamble, no advice, no offer:\n\n' + text } }));
     process.exit(0);
   }
 
@@ -376,15 +375,22 @@ ${reminder(state)}`,
     }
   }
 
+  // The counts ride with the context command, dials on or off; a build without the counter adds nothing.
+  let counts = '';
+  if (!cfg.COMPRESSION_ONLY && CONTEXT_PATTERNS.some((re) => re.test(p))) {
+    try { counts = `${COUNTS_HEAD}\n\n${await require('./atlas-friction').report(input.transcript_path)}`; } catch (e) { counts = ''; }
+  }
+
   // `silent` on its own is a state worth reminding about: it is the one dial that
   // works with no compression at all.
-  if (cfg.isAllOff(state)) process.exit(0);
+  const said = [cfg.isAllOff(state) ? '' : reminder(state), counts].filter(Boolean).join('\n\n');
+  if (!said) process.exit(0);
 
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: 'UserPromptSubmit',
-        additionalContext: reminder(state),
+        additionalContext: said,
       },
     })
   );
@@ -404,7 +410,7 @@ module.exports = {
   STATUS_PATTERNS,
   USAGE_PATTERNS,
   DOCTOR_PATTERNS,
-  FRICTION_PATTERNS,
+  CONTEXT_PATTERNS,
   OFF_NOTICE,
   SILENT_NOTICE,
   OFF_PATTERNS,

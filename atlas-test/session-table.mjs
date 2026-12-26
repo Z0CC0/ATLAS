@@ -8,7 +8,7 @@
  * read as a share of turns x answer. A 500-token answer with no plugin; 40 turns and 295, the
  * average of the real transcripts this was tuned on. Negative is cheaper.
  *
- * Usage: node session-table.mjs [fixed-costs.0.1.0.json]
+ * Usage: node session-table.mjs [fixed-costs.0.1.4.json]
  */
 
 import { readFileSync, readdirSync } from 'node:fs';

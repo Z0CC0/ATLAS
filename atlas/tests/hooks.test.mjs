@@ -102,7 +102,8 @@ eq('/atlas off clears both', tracker.parseCommand('/atlas off', { level: 'low', 
 check('unknown argument changes nothing', tracker.parseCommand('/atlas banana', S) === null);
 eq('atlas guard on is a switch, not a dial', tracker.parseSwitch('atlas guard on'), { name: 'guard', on: true });
 eq('atlas guard alone means on', tracker.parseSwitch('/atlas:atlas guard'), { name: 'guard', on: true });
-eq('atlas finish off', tracker.parseSwitch('atlas finish off'), { name: 'finish', on: false });
+eq('atlas gate off', tracker.parseSwitch('atlas gate off'), { name: 'gate', on: false });
+check('finish is no longer a switch', tracker.parseSwitch('atlas finish off') === null);
 check('a dial is not a switch', tracker.parseSwitch('atlas high') === null);
 eq('atlas prune on is a switch', tracker.parseSwitch('atlas prune on'), { name: 'prune', on: true });
 eq('atlas statusline off is a switch', tracker.parseSwitch('atlas statusline off'), { name: 'statusline', on: false });
@@ -445,9 +446,9 @@ if (existsSync(searchSkillPath)) {
 
 // --- silent, the fourth dial ------------------------------------------------
 //
-// `silent` exists as a dial and not only as a skill because a skill has to be
-// invoked on the turn it is named. It was answered "on" once and then not applied
-// — nothing had written it anywhere, so nothing re-stated it on the next turn.
+// `silent` is a dial and nothing else. It was once also a skill, `atlas-silent`, for one
+// task: a skill has to be invoked on the turn it is named, it was answered "on" once and
+// then not applied, and it cost a description in every chat. Removed in 0.1.4.
 // These prove the dial is written, survives the other dials, and says so.
 
 const SIL = { level: 'high', rigour: 'off', check: 'off', silent: 'off' };

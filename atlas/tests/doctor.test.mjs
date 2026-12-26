@@ -148,3 +148,64 @@ test('the prompt hook prints the check', () => {
   assert.match(text, /Print exactly the lines below/)
   assert.match(text, /(nothing|things?) to fix$/)
 })
+
+// --- the version installed beside the latest release ---------------------------------------
+
+// A stand-in for https.get: answers with `body`, or fails the way a dead network does.
+const fakeGet = (body, how = 'ok') => (options, onResponse) => {
+  const handlers = {};
+  const req = { on: (name, fn) => { handlers[name] = fn; return req }, destroy: () => {} };
+  setImmediate(() => {
+    if (how === 'error') return handlers.error && handlers.error(new Error('offline'));
+    if (how === 'timeout') return handlers.timeout && handlers.timeout();
+    const res = { setEncoding: () => {}, on: (name, fn) => { if (name === 'data') fn(body); if (name === 'end') setImmediate(fn); return res } };
+    onResponse(res);
+  });
+  fakeGet.asked = options;
+  return req;
+};
+
+test('latest: the tag of the newest release, without its v', async () => {
+  assert.equal(await doctor.latest('atlas-max', 500, fakeGet(JSON.stringify({ tag_name: 'v0.1.4' }))), '0.1.4')
+  assert.equal(fakeGet.asked.host, 'api.github.com')
+  assert.equal(fakeGet.asked.path, '/repos/Z0CC0/ATLAS-max/releases/latest')
+  // Nothing of the person's goes with it: a fixed name, no path, no session.
+  assert.deepEqual(Object.keys(fakeGet.asked.headers).sort(), ['Accept', 'User-Agent'])
+  assert.equal(fakeGet.asked.headers['User-Agent'], 'atlas-doctor')
+})
+
+test('latest: null when GitHub cannot be asked, answers something else, or the build is not ours', async () => {
+  assert.equal(await doctor.latest('atlas', 500, fakeGet('', 'error')), null)
+  assert.equal(await doctor.latest('atlas', 500, fakeGet('', 'timeout')), null)
+  assert.equal(await doctor.latest('atlas', 500, fakeGet('<html>rate limit</html>')), null)
+  assert.equal(await doctor.latest('atlas', 500, fakeGet(JSON.stringify({ message: 'Not Found' }))), null)
+  assert.equal(await doctor.latest('atlas', 500, fakeGet(JSON.stringify({ tag_name: 'nightly; rm -rf' }))), null)
+  let called = false
+  assert.equal(await doctor.latest('a-fork-under-another-name', 500, () => { called = true }), null)
+  assert.equal(called, false)
+})
+
+test('the version line: behind is a WARN, level or ahead is ok, unknown is said', () => {
+  assert.equal(doctor.versionLine('0.1.3', '0.1.4'), 'WARN  installed 0.1.3, GitHub has 0.1.4: update the plugin from the marketplace it was installed from')
+  assert.ok(doctor.versionLine('0.1.9', '0.2.0').startsWith('WARN  '))
+  assert.equal(doctor.versionLine('0.1.4', '0.1.4'), 'ok    installed 0.1.4, the latest release on GitHub')
+  assert.equal(doctor.versionLine('0.2.0', '0.1.9'), 'ok    installed 0.2.0, ahead of the latest release on GitHub (0.1.9)')
+  assert.equal(doctor.versionLine('0.1.4', null), 'ok    installed 0.1.4; GitHub could not be asked for the latest release')
+  assert.equal(doctor.compare('1.0.0', '0.9.9'), 1)
+  assert.equal(doctor.compare('0.1.10', '0.1.9'), 1)
+})
+
+test('the report carries the version line only when it was asked for', () => {
+  const s = id()
+  doctor.mark(s)
+  const warns = (text) => text.split('\n').filter((l) => l.startsWith('WARN')).length
+  const plain = doctor.report({ session_id: s, cwd: PROJECT }, ROOT, {})
+  assert.ok(!plain.includes('GitHub'))
+  const behind = doctor.report({ session_id: s, cwd: PROJECT }, ROOT, {}, '99.0.0')
+  assert.ok(behind.includes(', GitHub has 99.0.0'))
+  assert.equal(warns(behind), warns(plain) + 1)
+  const unknown = doctor.report({ session_id: s, cwd: PROJECT }, ROOT, {}, null)
+  assert.ok(unknown.includes('GitHub could not be asked'))
+  assert.equal(warns(unknown), warns(plain))
+})
+

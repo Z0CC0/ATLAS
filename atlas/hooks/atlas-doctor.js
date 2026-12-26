@@ -10,7 +10,9 @@
 // files are; a config file that cannot be parsed (a switch typed then is refused); `prune` on
 // without the variable that lets it load; hooks of ATLAS left by hand in a settings file, which
 // run beside the plugin's; a usage count that cannot be read; dials on in other projects, which
-// outlive an uninstall. Nothing is changed and nothing is sent.
+// outlive an uninstall; the version installed beside the latest release on GitHub. Nothing is
+// changed. One request leaves the machine, to api.github.com, asking for that release: it names
+// the repository and carries nothing of the person's.
 //
 // The idea of a command that diagnoses its own install after Yeachan-Heo/oh-my-claudecode
 // (MIT, `omc-doctor`). The checks and the code are ours.
@@ -87,8 +89,48 @@ function newest(dir) {
   return t ? new Date(t).toISOString().slice(0, 10) : 'unknown';
 }
 
-/** The lines `atlas doctor` prints. */
-function report(input = {}, root = ROOT, env = process.env) {
+// Where each build is published. A build under another name is not asked about.
+const OWNER = 'Z0CC0';
+const REPOS = { atlas: 'ATLAS', 'atlas-min': 'ATLAS', 'atlas-code': 'ATLAS-code', 'atlas-mem': 'ATLAS-mem', 'atlas-video': 'ATLAS-video', 'atlas-max': 'ATLAS-max' };
+
+/** The latest release of this build's repository, as '0.1.4'; null when GitHub cannot be asked. */
+function latest(name, ms = 3000, get = require('https').get) {
+  return new Promise((done) => {
+    const repo = REPOS[name];
+    if (!repo) return done(null);
+    let req = null, over = false;
+    const end = (v) => { if (over) return; over = true; try { if (req) req.destroy(); } catch (e) { /* gone */ } done(v); };
+    try {
+      req = get({ host: 'api.github.com', path: `/repos/${OWNER}/${repo}/releases/latest`, timeout: ms, headers: { 'User-Agent': 'atlas-doctor', Accept: 'application/vnd.github+json' } }, (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (c) => { body += c; if (body.length > 200000) end(null); });
+        res.on('end', () => { try { const t = JSON.parse(body).tag_name; end(typeof t === 'string' && /^v?\d+(\.\d+)*$/.test(t) ? t.replace(/^v/, '') : null); } catch (e) { end(null); } });
+        res.on('error', () => end(null));
+      });
+      req.on('timeout', () => end(null));
+      req.on('error', () => end(null));
+    } catch (e) { end(null); }
+  });
+}
+
+/** -1, 0 or 1: version a against version b, number by number. */
+function compare(a, b) {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i += 1) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; }
+  return 0;
+}
+
+/** The line that sets the installed version beside the latest release; `newest` is what `latest` gave. */
+function versionLine(installed, newest) {
+  if (!newest) return `ok    installed ${installed}; GitHub could not be asked for the latest release`;
+  const c = compare(installed, newest);
+  if (c < 0) return `WARN  installed ${installed}, GitHub has ${newest}: update the plugin from the marketplace it was installed from`;
+  return c > 0 ? `ok    installed ${installed}, ahead of the latest release on GitHub (${newest})` : `ok    installed ${installed}, the latest release on GitHub`;
+}
+
+/** The lines `atlas doctor` prints. `github` is the answer of `latest`; left out, no version line. */
+function report(input = {}, root = ROOT, env = process.env, github) {
   const out = [];
   const ok = (s) => out.push(`ok    ${s}`);
   const warn = (s) => out.push(`WARN  ${s}`);
@@ -97,6 +139,7 @@ function report(input = {}, root = ROOT, env = process.env) {
   const list = loaded(input.session_id);
   if (list.length > 1) warn(`${list.length} builds loaded together, the rules are injected ${list.length} times: ${list.map((b) => `${b.name} ${b.version} (${b.root})`).join('; ')}. Keep one`);
   else ok(`one build loaded: ${m.name || 'atlas'} ${m.version || '?'}`);
+  if (github !== undefined) out.push(versionLine(m.version || '?', github));
   ok(`runs from ${path.resolve(root)}, hook files last changed ${newest(path.join(root, 'hooks'))}, node ${process.versions.node}`);
 
   const user = path.join(cfg.claudeDir(), 'atlas.json');
@@ -141,4 +184,4 @@ function report(input = {}, root = ROOT, env = process.env) {
   return out.join('\n');
 }
 
-module.exports = { mark, loaded, twice, report, marker, sweep };
+module.exports = { mark, loaded, twice, report, marker, sweep, latest, compare, versionLine, manifest, REPOS };

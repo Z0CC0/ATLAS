@@ -26,7 +26,7 @@ restarts, in `~/.claude/atlas-state/`, outside the plugin.
 ```
 
 `node` must be on the PATH (the hooks are JavaScript), with Claude Code 2.1.139 or later. No dependencies, no build step, no
-telemetry, no network.
+telemetry. One network call, only when you type `atlas doctor`: it asks GitHub for the latest release.
 
 ## What it costs
 

@@ -1,14 +1,14 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.4",
   "rows": {
     "atlas": {
-      "items": 9,
-      "skills": 6,
+      "items": 8,
+      "skills": 5,
       "commands": 1,
       "agents": 2,
       "empty": [],
-      "desc": 837,
-      "descWithName": 864,
+      "desc": 708,
+      "descWithName": 731,
       "rules_low": 1408,
       "rem_low": 27,
       "rules_high": 1530,
@@ -28,52 +28,52 @@
       "rem_high": 32
     },
     "atlas-code": {
-      "items": 39,
-      "skills": 28,
+      "items": 38,
+      "skills": 27,
       "commands": 1,
       "agents": 10,
       "empty": [],
-      "desc": 3970,
-      "descWithName": 4106,
+      "desc": 3841,
+      "descWithName": 3972,
       "rules_low": 1686,
       "rem_low": 27,
       "rules_high": 1808,
       "rem_high": 32
     },
     "atlas-mem": {
-      "items": 17,
-      "skills": 11,
+      "items": 16,
+      "skills": 10,
       "commands": 1,
       "agents": 5,
       "empty": [],
-      "desc": 1684,
-      "descWithName": 1741,
+      "desc": 1555,
+      "descWithName": 1608,
       "rules_low": 1410,
       "rem_low": 27,
       "rules_high": 1532,
       "rem_high": 32
     },
     "atlas-video": {
-      "items": 11,
-      "skills": 8,
+      "items": 10,
+      "skills": 7,
       "commands": 1,
       "agents": 2,
       "empty": [],
-      "desc": 1059,
-      "descWithName": 1093,
+      "desc": 1001,
+      "descWithName": 1031,
       "rules_low": 1409,
       "rem_low": 27,
       "rules_high": 1531,
       "rem_high": 32
     },
     "atlas-max": {
-      "items": 43,
-      "skills": 32,
+      "items": 42,
+      "skills": 31,
       "commands": 1,
       "agents": 10,
       "empty": [],
-      "desc": 4489,
-      "descWithName": 4639,
+      "desc": 4431,
+      "descWithName": 4576,
       "rules_low": 1686,
       "rem_low": 27,
       "rules_high": 1808,
@@ -81,42 +81,42 @@
     },
     "_billed": {
       "model": "claude-opus-5-5",
-      "none": 33260,
+      "none": 40472,
       "atlas": {
-        "off": 1382,
-        "low": 3500,
-        "high": 3678,
-        "low-ask": 3875,
-        "low-check": 4730,
-        "low-ask-check": 5103,
-        "high-ask": 4091,
-        "high-check": 5076,
-        "high-ask-check": 5445
+        "off": 1232,
+        "low": 3349,
+        "high": 3531,
+        "low-ask": 3722,
+        "low-check": 4578,
+        "low-ask-check": 4951,
+        "high-ask": 3940,
+        "high-check": 4924,
+        "high-ask-check": 5297
       },
       "atlas-min": {
-        "off": 18,
-        "low": 1629,
-        "high": 1812
+        "off": 22,
+        "low": 1631,
+        "high": 1813
       },
       "atlas-code": {
-        "off": 6307,
-        "low": 8814,
-        "high": 9036
+        "off": 5609,
+        "low": 8112,
+        "high": 8330
       },
       "atlas-mem": {
-        "off": 2730,
-        "low": 4852,
-        "high": 5033
+        "off": 2577,
+        "low": 4697,
+        "high": 4879
       },
       "atlas-video": {
-        "off": 1745,
-        "low": 3868,
-        "high": 4046
+        "off": 1686,
+        "low": 3805,
+        "high": 3987
       },
       "atlas-max": {
-        "off": 7111,
-        "low": 9616,
-        "high": 9832
+        "off": 6497,
+        "low": 9000,
+        "high": 9218
       }
     }
   }

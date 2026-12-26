@@ -46,14 +46,14 @@ Install one: two ATLAS builds side by side inject the rules and the reminder twi
 
 | build | what it is | commands | subagents | installed, switched off | first turn at `low` | first turn at `high` | 40 turns at `low` | 295 turns at `low` |
 |---|---|---|---|---|---|---|---|---|
-| [`atlas`](https://github.com/Z0CC0/ATLAS) | the rules, the dials, search and the browser | 6 | 2 | 1,382 | 3,500 | 3,678 | -18% | -33% |
-| [`atlas-min`](https://github.com/Z0CC0/ATLAS/tree/main/atlas-min) | compression only | 1 | 0 | about 0 | 1,629 | 1,812 | -29% | -36% |
-| [`atlas-video`](https://github.com/Z0CC0/ATLAS-video) | `atlas` plus video made on your machine | 8 | 2 | 1,745 | 3,868 | 4,046 | -16% | -32% |
-| [`atlas-mem`](https://github.com/Z0CC0/ATLAS-mem) | `atlas` plus review, fix, a memory and a program reader | 11 | 5 | 2,730 | 4,852 | 5,033 | -11% | -32% |
-| [`atlas-code`](https://github.com/Z0CC0/ATLAS-code) | `atlas` plus coding and documents | 28 | 10 | 6,307 | 8,814 | 9,036 | +9% | -29% |
-| [`atlas-max`](https://github.com/Z0CC0/ATLAS-max) | all of it | 32 | 10 | 7,111 | 9,616 | 9,832 | +13% | -29% |
+| [`atlas`](https://github.com/Z0CC0/ATLAS) | the rules, the dials, search and the browser | 5 | 2 | 1,232 | 3,349 | 3,531 | -18% | -33% |
+| [`atlas-min`](https://github.com/Z0CC0/ATLAS/tree/main/atlas-min) | compression only | 1 | 0 | about 0 | 1,631 | 1,813 | -29% | -36% |
+| [`atlas-video`](https://github.com/Z0CC0/ATLAS-video) | `atlas` plus video made on your machine | 7 | 2 | 1,686 | 3,805 | 3,987 | -16% | -33% |
+| [`atlas-mem`](https://github.com/Z0CC0/ATLAS-mem) | `atlas` plus review, fix, a memory and a program reader | 10 | 5 | 2,577 | 4,697 | 4,879 | -12% | -32% |
+| [`atlas-code`](https://github.com/Z0CC0/ATLAS-code) | `atlas` plus coding and documents | 27 | 10 | 5,609 | 8,112 | 8,330 | +5% | -30% |
+| [`atlas-max`](https://github.com/Z0CC0/ATLAS-max) | all of it | 31 | 10 | 6,497 | 9,000 | 9,218 | +10% | -29% |
 
-Tokens are billed on `claude-opus-5-5` at 0.1.0: one turn with the build on, minus the same turn with no plugin. The no-plugin turn itself moved by about 140 tokens between runs, so a smaller difference is noise. The last two columns are a session against no plugin, and negative is cheaper. Only `atlas` and `atlas-min` had their output measured; the others are assumed to save what `atlas` saves.
+Tokens are billed on `claude-opus-5-5` at 0.1.4: one turn with the build on, minus the same turn with no plugin. The no-plugin turn itself moved by about 140 tokens between runs, so a smaller difference is noise. The last two columns are a session against no plugin, and negative is cheaper. Only `atlas` and `atlas-min` had their output measured; the others are assumed to save what `atlas` saves.
 
 Each repository explains its part in full, with what it costs and where others do it better: [ATLAS-code](https://github.com/Z0CC0/ATLAS-code), [ATLAS-mem](https://github.com/Z0CC0/ATLAS-mem), [ATLAS-video](https://github.com/Z0CC0/ATLAS-video), [ATLAS-max](https://github.com/Z0CC0/ATLAS-max).
 
@@ -82,7 +82,6 @@ All four persist across turns, restarts and projects until changed, and move ind
 | `/atlas:atlas-recap` | write a handover file for the conversation |
 | `/atlas:atlas-search` | answer only from a web search; with "give me sources", where to read instead; with "a report on", several researchers and a report on disk |
 | `/atlas:atlas-organize` | tidy a local folder, with an undo |
-| `/atlas:atlas-silent` | do it and hand over the result, nothing else |
 
 ## It ships off
 
@@ -149,15 +148,15 @@ Every number below is measured and can be rerun: the questions, all the answers,
 | `atlas` setup | 40 turns | 295 turns |
 |---|---|---|
 | `low` | -18% | -33% |
-| `high` | -26% | -42% |
-| `low` + `ask` | -14% | -31% |
-| `low` + `check` | -9% | -29% |
+| `high` | -27% | -42% |
+| `low` + `ask` | -15% | -31% |
+| `low` + `check` | -10% | -29% |
 | `low` + `ask` + `check` | -7% | -29% |
-| `high` + `ask` | -22% | -40% |
+| `high` + `ask` | -23% | -40% |
 | `high` + `check` | -16% | -38% |
-| `high` + `ask` + `check` | -12% | -35% |
+| `high` + `ask` + `check` | -13% | -35% |
 
-**Fixed cost,** counted with tiktoken `o200k_base`, an approximation of Claude's tokenizer: 1,408 tokens of rules at `low` and 864 of names and descriptions. The API bills more: 1,382 when installed and off, 3,500 on the first turn at `low`. The bill depends on the model, and a cheaper model can bill less for the same build. On a long session the per-turn reminder of 27-32 tokens outweighs all of it: over 295 turns, 7,965 tokens.
+**Fixed cost,** counted with tiktoken `o200k_base`, an approximation of Claude's tokenizer: 1,408 tokens of rules at `low` and 731 of names and descriptions. The API bills more: 1,232 when installed and off, 3,349 on the first turn at `low`. The bill depends on the model, and a cheaper model can bill less for the same build. On a long session the per-turn reminder of 27-32 tokens outweighs all of it: over 295 turns, 7,965 tokens.
 
 ## How it compares
 
@@ -196,7 +195,7 @@ Everything below follows from the measurements above. None of it is required; ea
 
 **Write the request with the constraint in it.** "In under 50 lines", "only the failing test", "one option, not a comparison": the model follows a stated bound better than any rule about brevity, and the bound costs you a few words.
 
-**Every plugin you install costs its descriptions in every chat, on or off.** This one bills 1,382 tokens, and a large toolkit can be 30,000. Remove what you have not used in a month.
+**Every plugin you install costs its descriptions in every chat, on or off.** This one bills 1,232 tokens, and a large toolkit can be 30,000. Remove what you have not used in a month.
 
 **`atlas-min` when tokens are the only thing you want.** Same compression rules, one command, no subagents, 34 tokens of descriptions, and it saves 52% per answer at `high`.
 
@@ -259,12 +258,14 @@ The subagent keeps screenshots out of your conversation; driving Chrome yourself
 only the files in the table below and write only the state file, plus `~/.claude/atlas.json` when
 you type a guard switch; `atlas-code` adds one small file per session in the system temp folder
 while `gate` is on, `atlas-mem` the harvest file of the vault before a compaction. Nothing about
-your sessions is ever sent anywhere.
+your sessions is ever sent anywhere. One request is made by a hook, and only when you type
+`atlas doctor`: it asks GitHub for the number of the latest release, naming the repository and
+nothing of yours.
 
 Two subagents do reach the network, because fetching is their job, and only when you delegate to
 them: `atlas-research` searches and opens pages and fetches the public catalogues,
 `atlas-browser` drives a page you named. They send your query, nothing else. `atlas-min`
-ships neither and makes no network calls at all.
+ships neither: its one network call is that request of `atlas doctor`.
 
 | file | purpose |
 |---|---|

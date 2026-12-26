@@ -162,27 +162,27 @@ const low = (b) => session(m(b).low, fixed.rows[b].rem_low, saving(b === 'atlas-
 const PAGES = {
   ATLAS: {
     tagline: 'Four dials for how a coding assistant talks to you.',
-    stats: [[`${saving('atlas-high').toFixed(0)}%`, 'less output at high, every fact kept'], [n(m('atlas').low), 'tokens on the first turn at low'], ['6', 'commands'], ['2', 'subagents']],
+    stats: [[`${saving('atlas-high').toFixed(0)}%`, 'less output at high, every fact kept'], [n(m('atlas').low), 'tokens on the first turn at low'], ['5', 'commands'], ['2', 'subagents']],
     charts: () => { save('compression.svg', compression()); save('first-turn.svg', firstTurn(['atlas', 'atlas-min'])); save('session-40.svg', sessions(['atlas', 'atlas-min'], 40)); save('session-295.svg', sessions(['atlas', 'atlas-min'], 295)); },
   },
   'ATLAS-code': {
     tagline: 'Plan, test, verify, review, ship: the coding cycle, read only when used.',
-    stats: [['28', 'commands'], ['10', 'subagents'], [n(m('atlas-code').low), 'tokens on the first turn at low'], [pct(low('atlas-code')), 'over 295 turns at low']],
+    stats: [['27', 'commands'], ['10', 'subagents'], [n(m('atlas-code').low), 'tokens on the first turn at low'], [pct(low('atlas-code')), 'over 295 turns at low']],
     charts: () => { save('first-turn.svg', firstTurn(['atlas-code'])); save('session-40.svg', sessions(['atlas-code'], 40)); },
   },
   'ATLAS-mem': {
     tagline: 'A memory that notices when it has become false.',
-    stats: [['11', 'commands'], ['16', 'tree-sitter grammars'], [n(m('atlas-mem').low), 'tokens on the first turn at low'], [pct(low('atlas-mem')), 'over 295 turns at low']],
+    stats: [['10', 'commands'], ['16', 'tree-sitter grammars'], [n(m('atlas-mem').low), 'tokens on the first turn at low'], [pct(low('atlas-mem')), 'over 295 turns at low']],
     charts: () => { save('first-turn.svg', firstTurn(['atlas-mem'])); },
   },
   'ATLAS-video': {
     tagline: 'Video made on your machine: written with a framework, or recorded with a camera that follows you.',
-    stats: [['8', 'commands'], ['0', 'uploads'], [n(m('atlas-video').low), 'tokens on the first turn at low'], [pct(low('atlas-video')), 'over 295 turns at low']],
+    stats: [['7', 'commands'], ['0', 'uploads'], [n(m('atlas-video').low), 'tokens on the first turn at low'], [pct(low('atlas-video')), 'over 295 turns at low']],
     charts: () => { save('first-turn.svg', firstTurn(['atlas-video'])); save('how-it-works.svg', howItWorks()); },
   },
   'ATLAS-max': {
     tagline: 'All of it, in one install.',
-    stats: [['32', 'commands'], ['10', 'subagents'], [n(m('atlas-max').low), 'tokens on the first turn at low'], [pct(low('atlas-max')), 'over 295 turns at low']],
+    stats: [['31', 'commands'], ['10', 'subagents'], [n(m('atlas-max').low), 'tokens on the first turn at low'], [pct(low('atlas-max')), 'over 295 turns at low']],
     charts: () => { save('first-turn.svg', firstTurn(['atlas-max'])); save('session-40.svg', sessions(['atlas-max'], 40)); },
   },
 };
