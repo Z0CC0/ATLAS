@@ -38,4 +38,4 @@ generated, is in the `atlas-test/` folder of the repository.
 
 ## Licence
 
-MIT.
+[PolyForm Noncommercial 1.0.0 with additional terms](LICENSE): free to use, fork and change for noncommercial purposes, credit to Z0CC0 is required, and it may not be sold. Versions up to 0.1.4 stay under MIT.
